@@ -1,0 +1,66 @@
+<?php
+namespace App\Core;
+
+use PDO;
+
+/**
+ * طبقة الاتصال بقاعدة البيانات (Singleton PDO)
+ */
+class Database
+{
+    private static ?PDO $instance = null;
+
+    public static function connect(): PDO
+    {
+        if (self::$instance === null) {
+            $cfg = Tenant::enabled() && (PHP_SAPI !== 'cli' || Tenant::slug() !== null) ? Tenant::database() : App::config('db');
+            self::$instance = self::open($cfg);
+        }
+        return self::$instance;
+    }
+
+    public static function open(array $cfg): PDO
+    {
+        $server = isset($cfg['socket'])
+            ? 'unix_socket=' . $cfg['socket']
+            : sprintf('host=%s;port=%d', $cfg['host'], $cfg['port']);
+        $schema = isset($cfg['name']) ? ';dbname=' . $cfg['name'] : '';
+        $pdo = new PDO('mysql:' . $server . $schema . ';charset=' . ($cfg['charset'] ?? 'utf8mb4'),
+            $cfg['user'], $cfg['pass'], [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES => false,
+            ]);
+        $pdo->exec("SET time_zone = '+03:00'");
+        return $pdo;
+    }
+
+    public static function useCliConnection(?PDO $connection): void
+    {
+        if (PHP_SAPI !== 'cli') {
+            throw new \LogicException('CLI connection required');
+        }
+        self::$instance = $connection;
+    }
+
+    public static function query(string $sql, array $params = []): \PDOStatement
+    {
+        $stmt = self::connect()->prepare($sql);
+        $stmt->execute($params);
+        return $stmt;
+    }
+
+    public static function lastInsertId(): string
+    {
+        return self::connect()->lastInsertId();
+    }
+
+    public static function beginTransaction(): void { self::connect()->beginTransaction(); }
+    public static function commit(): void { self::connect()->commit(); }
+    public static function rollBack(): void
+    {
+        if (self::connect()->inTransaction()) {
+            self::connect()->rollBack();
+        }
+    }
+}

@@ -1,0 +1,15 @@
+{
+  "appId": "com.restoapp.app",
+  "appName": "Resto",
+  "webDir": "www",
+  "server": {
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#49233f"
+  },
+  "ios": {
+    "backgroundColor": "#49233f"
+  }
+}

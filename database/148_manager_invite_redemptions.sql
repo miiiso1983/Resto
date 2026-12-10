@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS manager_invite_redemptions (
+    digest CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    redeemed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
