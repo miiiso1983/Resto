@@ -1,7 +1,7 @@
 <?php
 namespace App\Controllers;
 
-use App\Core\{Controller, Auth, Response, ApiAuth};
+use App\Core\{Controller, Auth, Response, ApiAuth, Tenant};
 
 class AuthController extends Controller
 {
@@ -10,18 +10,38 @@ class AuthController extends Controller
         if (Auth::check()) {
             Response::redirect('/dashboard');
         }
+        $_SESSION['login_csrf'] ??= bin2hex(random_bytes(32));
         $this->viewBare('auth/login', ['error' => null]);
     }
 
     public function login(): void
     {
-        $username = trim((string)$this->input('username'));
+        $organization = $this->input('org');
+        $rawUsername = trim((string)$this->input('username'));
+        [$username] = Tenant::loginIdentity($rawUsername, is_string($organization) ? $organization : null);
         $password = (string)$this->input('password');
 
-        if (Auth::attempt($username, $password)) {
-            Response::redirect('/dashboard');
+        if (Tenant::enabled() && Tenant::slug() === null && $organization === null
+            && isset($_SESSION['login_csrf'])
+            && hash_equals($_SESSION['login_csrf'], (string)$this->input('login_csrf', ''))
+            && PlatformController::loginAsOwner($rawUsername, $password)) {
+            Response::redirect('/owner');
         }
+        if ((!Tenant::enabled() || Tenant::slug() !== null) && Auth::attempt($username, $password)) {
+            Response::redirect(self::landingPage());
+        }
+        $_SESSION['login_csrf'] ??= bin2hex(random_bytes(32));
         $this->viewBare('auth/login', ['error' => 'اسم المستخدم أو كلمة المرور غير صحيحة']);
+    }
+
+    private static function landingPage(): string
+    {
+        return match (Auth::role()) {
+            'كاشير' => Auth::can('pos.use') ? '/pos' : '/dashboard',
+            'شيف' => Auth::can('kitchen.view') ? '/kitchen' : '/dashboard',
+            'كابتن' => Auth::can('sales.view') ? '/captain' : '/dashboard',
+            default => '/dashboard',
+        };
     }
 
     public function logout(): void

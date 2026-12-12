@@ -15,14 +15,6 @@ $statuses = ['pending' => 'بانتظار التجهيز', 'ready' => 'جاهز�
 <main style="max-width:1000px;margin:32px auto;padding:0 20px">
 <h1>لوحة مالك Resto</h1>
 <?php if ($error): ?><p class="alert alert-danger"><?= $escape($error) ?></p><?php endif; ?>
-<?php if (empty($_SESSION['owner'])): ?>
-<form class="card" method="post" action="/owner/login">
-  <?= $csrf ?>
-  <div class="form-row"><label for="owner-user">اسم المستخدم</label><input id="owner-user" name="username" required autocomplete="username"></div>
-  <div class="form-row"><label for="owner-password">كلمة المرور</label><input id="owner-password" type="password" name="password" required autocomplete="current-password"></div>
-  <button class="btn btn-primary">تسجيل الدخول</button>
-</form>
-<?php else: ?>
 <form method="post" action="/owner/logout"><?= $csrf ?><button class="btn">خروج</button></form>
 <?php if ($invite): ?>
   <div class="alert alert-success"><label for="invite-link">رابط الدعوة للمشاركة مع المدير خلال 48 ساعة</label>
@@ -73,7 +65,6 @@ $statuses = ['pending' => 'بانتظار التجهيز', 'ready' => 'جاهز�
   </details>
 </section>
 <?php endforeach; ?>
-<?php endif; ?>
 </main>
 </body>
 </html>

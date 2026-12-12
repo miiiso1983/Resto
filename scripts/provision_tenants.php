@@ -13,9 +13,17 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
-use App\Core\{App, Database, MigrationRunner, Tenant};
+use App\Core\{App, Database, MigrationRunner, SharedProvisioning, Tenant};
 
 App::configure();
+if (Tenant::shared()) {
+    $command = $argv[1] ?? '';
+    if (!in_array($command, ['', '--init'], true)) {
+        throw new RuntimeException('Shared-schema upgrades require a versioned shared migration');
+    }
+    SharedProvisioning::run($command === '--init');
+    exit;
+}
 $provision = require BASE_PATH . '/config/provision.local.php';
 $admin = Database::open($provision);
 $registryName = App::config('platform')['db']['name'];
@@ -25,7 +33,9 @@ if (!preg_match('/^resto_[a-z0-9_]+$/D', $registryName)) {
 if (($argv[1] ?? '') === '--init') {
     $admin->exec("CREATE DATABASE IF NOT EXISTS `$registryName` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
     $admin->exec("USE `$registryName`");
-    $admin->exec(file_get_contents(BASE_PATH . '/platform/schema.sql'));
+    foreach (MigrationRunner::splitStatements(file_get_contents(BASE_PATH . '/platform/schema.sql')) as $statement) {
+        $admin->exec($statement);
+    }
     echo "Registry initialized.\n";
     exit;
 }

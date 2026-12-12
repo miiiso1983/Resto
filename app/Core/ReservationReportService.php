@@ -116,7 +116,7 @@ class ReservationReportService
             $sql .= " AND t.branch_id = ?";
             $params[] = $branchId;
         }
-        $sql .= " GROUP BY t.id ORDER BY occupied DESC, reservations DESC";
+        $sql .= " GROUP BY t.id ORDER BY occupied DESC, COUNT(CASE WHEN r.status IN ('confirmed','seated') THEN 1 END) DESC";
         return Database::query($sql, $params)->fetchAll();
     }
 

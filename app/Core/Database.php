@@ -9,12 +9,17 @@ use PDO;
 class Database
 {
     private static ?PDO $instance = null;
+    private static ?SharedSchema $sharedSchema = null;
 
     public static function connect(): PDO
     {
         if (self::$instance === null) {
             $cfg = Tenant::enabled() && (PHP_SAPI !== 'cli' || Tenant::slug() !== null) ? Tenant::database() : App::config('db');
             self::$instance = self::open($cfg);
+            $prefix = Tenant::tablePrefix();
+            if ($prefix !== null) {
+                self::$sharedSchema = new SharedSchema(self::$instance, $prefix);
+            }
         }
         return self::$instance;
     }
@@ -29,6 +34,7 @@ class Database
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
+            PDO::MYSQL_ATTR_MULTI_STATEMENTS => false,
         ];
         if (isset($cfg['tls_ca'])) {
             if (isset($cfg['socket']) || !is_file($cfg['tls_ca']) || !is_readable($cfg['tls_ca'])) {
@@ -52,13 +58,30 @@ class Database
             throw new \LogicException('CLI connection required');
         }
         self::$instance = $connection;
+        self::$sharedSchema = null;
     }
 
     public static function query(string $sql, array $params = []): \PDOStatement
     {
-        $stmt = self::connect()->prepare($sql);
+        $pdo = self::connect();
+        $stmt = $pdo->prepare(self::$sharedSchema?->rewrite($sql) ?? $sql);
         $stmt->execute($params);
         return $stmt;
+    }
+
+    public static function columnExists(string $table, string $column): bool
+    {
+        $pdo = self::connect();
+        if (self::$sharedSchema) {
+            $table = self::$sharedSchema->table($table);
+            if ($table === null) {
+                return false;
+            }
+        }
+        $stmt = $pdo->prepare('SELECT 1 FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ? LIMIT 1');
+        $stmt->execute([$table, $column]);
+        return (bool)$stmt->fetchColumn();
     }
 
     public static function lastInsertId(): string

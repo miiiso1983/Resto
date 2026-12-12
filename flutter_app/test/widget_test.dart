@@ -16,6 +16,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Resto'), findsWidgets);
-    expect(find.text('رمز المؤسسة'), findsOneWidget);
+    expect(find.text('اسم المستخدم'), findsOneWidget);
+    expect(find.text('كلمة المرور'), findsOneWidget);
+    expect(find.text('رمز المؤسسة'), findsNothing);
   });
 }

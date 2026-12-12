@@ -11,14 +11,12 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _orgCtrl = TextEditingController();
   final _userCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
   bool _obscure = true;
 
   @override
   void dispose() {
-    _orgCtrl.dispose();
     _userCtrl.dispose();
     _passCtrl.dispose();
     super.dispose();
@@ -47,15 +45,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       const Text('نظام إدارة المطاعم', style: TextStyle(color: Colors.grey)),
                       const SizedBox(height: 24),
                       TextField(
-                        controller: _orgCtrl,
-                        decoration: const InputDecoration(labelText: 'رمز المؤسسة'),
-                        autocorrect: false,
-                      ),
-                      const SizedBox(height: 14),
-                      TextField(
                         controller: _userCtrl,
                         textAlign: TextAlign.right,
-                        decoration: const InputDecoration(labelText: 'اسم المستخدم', prefixIcon: Icon(Icons.person)),
+                        decoration: const InputDecoration(labelText: 'اسم المستخدم', hintText: 'cashier@restaurant', prefixIcon: Icon(Icons.person)),
                       ),
                       const SizedBox(height: 14),
                       TextField(
@@ -99,6 +91,6 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _submit(AuthProvider auth) {
-    auth.login(_userCtrl.text.trim(), _passCtrl.text, organizationCode: _orgCtrl.text.trim());
+    auth.login(_userCtrl.text.trim(), _passCtrl.text);
   }
 }

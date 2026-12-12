@@ -27,7 +27,7 @@ class Client:
         self.opener = build_opener(NoRedirect(), HTTPCookieProcessor(CookieJar()))
         self.base = f"http://127.0.0.1:{port}"
 
-    def request(self, path, *, form=None, data=None, body=None, token=None, headers=None, status=200, method=None):
+    def request(self, path, *, form=None, data=None, body=None, token=None, headers=None, status=200, method=None, location=None):
         headers = dict(headers or {})
         if form is not None:
             body = urlencode(form).encode()
@@ -44,6 +44,8 @@ class Client:
         with response:
             raw = response.read()
             assert response.code == status, f"{path}: expected {status}, got {response.code}"
+            if location is not None:
+                assert response.headers.get("Location") == location, f"{path}: unexpected login destination"
             if "application/json" in response.headers.get("Content-Type", ""):
                 return json.loads(raw)
             return raw
@@ -69,9 +71,9 @@ def activate_and_invite(owner, slug, csrf, port):
 
 
 def login(web, mobile, slug, password, status=200):
-    web.request("/login", form=dict(org=slug, username="manager", password=password), status=302)
+    web.request("/login", form=dict(username=f"manager@{slug}", password=password), status=302)
     assert slug.encode() in web.request("/dashboard")
-    return mobile.request("/api/login", data=dict(org=slug, username="manager", password=password), status=status)["token"]
+    return mobile.request("/api/login", data=dict(username=f"manager@{slug}", password=password), status=status)["token"]
 
 
 def add_menu(mobile, token, label, price):
@@ -92,7 +94,8 @@ def staff_session(manager, port, slug, username, role):
     manager.request("/admin/users", form=dict(username=username, full_name=f"Synthetic {username}",
         password=password, role_id=role, branch_id=1), status=302)
     staff = Client(port)
-    staff.request("/login", form=dict(org=slug, username=username, password=password), status=302)
+    staff.request("/login", form=dict(username=f"{username}@{slug}", password=password), status=302,
+                  location="/pos" if role == 8 else "/kitchen")
     return staff
 
 
@@ -107,7 +110,9 @@ def finish_order(kitchen, cashier, order, price, label):
 def run(port, owner_user, password_file):
     owner = Client(port)
     password = Path(password_file).read_text().strip()
-    owner.request("/owner/login", form=dict(csrf=owner_csrf(owner), username=owner_user, password=password), status=302)
+    owner.request("/owner", status=302)
+    login_csrf = re.search(rb'name="login_csrf" value="([a-f0-9]+)"', owner.request("/login"))[1].decode()
+    owner.request("/login", form=dict(login_csrf=login_csrf, username=owner_user, password=password), status=302, location="/owner")
     csrf = owner_csrf(owner)
     suffix = secrets.token_hex(4)
     slugs = [f"orchard-{suffix}", f"copper-{suffix}"]
@@ -158,6 +163,8 @@ def run(port, owner_user, password_file):
     cashier_b = staff_session(web_b, port, slug_b, "cashier", 8)
     kitchen_a = staff_session(web_a, port, slug_a, "kitchen", 9)
     kitchen_b = staff_session(web_b, port, slug_b, "kitchen", 9)
+    cashier_a.request("/kitchen/data", status=403)
+    kitchen_a.request("/pos", status=403)
     order_a = add_order(cashier_a, item_a, 6100)
     order_b = add_order(cashier_b, item_b, 7300)
     assert order_a == order_b, "The fixtures should have colliding local order IDs"

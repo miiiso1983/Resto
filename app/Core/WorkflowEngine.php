@@ -560,10 +560,7 @@ class WorkflowEngine
         static $has = null;
         if ($has !== null) return $has;
         try {
-            $has = (bool) Database::query(
-                "SELECT 1 FROM information_schema.COLUMNS
-                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'requests' AND COLUMN_NAME = 'workflow_version_id' LIMIT 1"
-            )->fetch();
+            $has = Database::columnExists('requests', 'workflow_version_id');
         } catch (\Throwable $e) {
             $has = false;
         }

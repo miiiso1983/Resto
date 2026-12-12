@@ -11,7 +11,7 @@
 <main class="login-page">
 <div class="login-box">
   <h1>دعوة إدارة <?= $escape($invite['name']) ?></h1>
-  <p>اسم المستخدم <bdi><?= $escape($invite['username']) ?></bdi></p>
+  <p>اسم المستخدم <bdi><?= $escape($invite['username'] . '@' . $invite['slug']) ?></bdi></p>
   <?php if ($error): ?><p class="alert alert-danger"><?= $escape($error) ?></p><?php endif; ?>
   <form method="post" action="/join">
     <input type="hidden" name="token" value="<?= $escape($token) ?>">

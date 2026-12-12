@@ -18,13 +18,15 @@ class ApiController extends Controller
     public function login(): void
     {
         $b = $this->body();
+        [$username] = \App\Core\Tenant::loginIdentity((string)($b['username'] ?? ''),
+            isset($b['org']) && is_string($b['org']) ? $b['org'] : null);
         $user = Database::query(
             "SELECT u.*, r.name AS role_name, e.id AS employee_id, e.full_name AS employee_name
              FROM users u
              JOIN roles r ON r.id = u.role_id
              LEFT JOIN employees e ON e.user_id = u.id
              WHERE u.username = ? AND u.is_active = 1",
-            [(string)($b['username'] ?? '')]
+            [$username]
         )->fetch();
 
         if (!$user || !password_verify((string)($b['password'] ?? ''), $user['password_hash'])) {
@@ -1500,12 +1502,7 @@ class ApiController extends Controller
     /** أصناف طلبات الشراء المُدارة من واجهة الإدارة */
     public function mobilePurchaseRequestItems(): void
     {
-        $db = Database::query("SELECT DATABASE()")->fetchColumn();
-        $hasFlag = (bool) Database::query(
-            "SELECT COUNT(*) FROM information_schema.COLUMNS
-             WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'items' AND COLUMN_NAME = 'available_for_purchase_request'",
-            [$db]
-        )->fetchColumn();
+        $hasFlag = Database::columnExists('items', 'available_for_purchase_request');
         if ($hasFlag) {
             $items = Database::query(
                 "SELECT i.id, i.name, i.unit_id, u.name AS unit_name

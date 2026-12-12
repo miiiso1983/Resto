@@ -6,7 +6,7 @@ use PDOException;
 
 final class PlatformController
 {
-    public static function owner(string $path): void
+    private static function startOwnerSession(): void
     {
         session_name('RESTO_PLATFORM_OWNER');
         session_start([
@@ -16,6 +16,25 @@ final class PlatformController
             'cookie_samesite' => 'Strict',
             'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
         ]);
+    }
+
+    public static function loginAsOwner(string $username, string $password): bool
+    {
+        $owner = App::config('platform')['owner'];
+        if (!hash_equals($owner['username'], $username) || !password_verify($password, $owner['password_hash'])) {
+            return false;
+        }
+        $_SESSION = [];
+        session_write_close();
+        self::startOwnerSession();
+        session_regenerate_id(true);
+        $_SESSION = ['owner' => true, 'csrf' => bin2hex(random_bytes(32))];
+        return true;
+    }
+
+    public static function owner(string $path): void
+    {
+        self::startOwnerSession();
         $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
         $post = $_SERVER['REQUEST_METHOD'] === 'POST';
         $error = '';
@@ -23,22 +42,12 @@ final class PlatformController
             if (!hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) {
                 Response::abort(403, 'الطلب غير صالح');
             }
-            if ($path === '/owner/login') {
-                $config = App::config('platform')['owner'];
-                if (hash_equals($config['username'], (string)($_POST['username'] ?? ''))
-                    && password_verify((string)($_POST['password'] ?? ''), $config['password_hash'])) {
-                    session_regenerate_id(true);
-                    $_SESSION = ['owner' => true, 'csrf' => bin2hex(random_bytes(32))];
-                    Response::redirect('/owner');
-                }
-                $error = 'بيانات الدخول غير صحيحة';
-                http_response_code(401);
-            } elseif (empty($_SESSION['owner'])) {
+            if (empty($_SESSION['owner'])) {
                 Response::abort(403, 'يلزم تسجيل دخول المالك');
             } elseif ($path === '/owner/logout') {
                 $_SESSION = [];
                 session_destroy();
-                Response::redirect('/owner');
+                Response::redirect('/login');
             } else {
                 try {
                     self::ownerAction($path);
@@ -58,7 +67,10 @@ final class PlatformController
             Response::abort(404, 'الصفحة غير موجودة');
         }
 
-        $organizations = empty($_SESSION['owner']) ? [] : Tenant::registry()
+        if (!$post && empty($_SESSION['owner'])) {
+            Response::redirect('/login');
+        }
+        $organizations = Tenant::registry()
             ->query('SELECT id, slug, name, kind, status, primary_color, accent_color, logo_mime FROM organizations ORDER BY id')
             ->fetchAll();
         $invite = $_SESSION['invite_link'] ?? null;
@@ -205,7 +217,7 @@ final class PlatformController
                 }
                 $db->prepare('UPDATE manager_invites SET redeemed_at = NOW() WHERE digest = ?')->execute([$digest]);
                 $db->commit();
-                Response::redirect('/login?org=' . rawurlencode($invite['slug']));
+                Response::redirect('/login');
             }
         }
         require BASE_PATH . '/app/Views/platform/join.php';

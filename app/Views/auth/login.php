@@ -29,14 +29,11 @@
       <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
     <form method="post" action="/login">
-      <?php if (\App\Core\Tenant::enabled()): ?>
-      <div class="form-row"><label for="org">رمز المؤسسة</label>
-        <input name="org" id="org" dir="ltr" required value="<?= htmlspecialchars($restoBrand['slug'] ?? '') ?>">
-      </div>
-      <?php endif; ?>
+      <input type="hidden" name="login_csrf" value="<?= htmlspecialchars($_SESSION['login_csrf'] ?? '') ?>">
       <div class="form-row">
         <label>اسم المستخدم</label>
-        <input type="text" name="username" required autofocus>
+        <input type="text" name="username" autocomplete="username" required autofocus
+          <?= \App\Core\Tenant::enabled() ? 'placeholder="مثال: cashier@restaurant"' : '' ?>>
       </div>
       <div class="form-row">
         <label>كلمة المرور</label>

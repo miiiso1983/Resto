@@ -52,10 +52,23 @@ final class Tenant
         return self::$organization['slug'] ?? null;
     }
 
+    public static function shared(): bool
+    {
+        return !empty(App::config('platform')['shared_schema']);
+    }
+
+    public static function tablePrefix(): ?string
+    {
+        return self::shared() && self::$organization ? self::$organization['db_name'] . '_' : null;
+    }
+
     public static function database(): array
     {
         if (!self::$organization) {
             throw new \LogicException('Organization context required');
+        }
+        if (self::shared()) {
+            return App::config('platform')['db'];
         }
         $name = self::$organization['db_name'];
         return array_replace(App::config('platform')['tenant_server'], [
@@ -99,6 +112,18 @@ final class Tenant
         ];
     }
 
+    public static function loginIdentity(string $username, ?string $requestedOrganization = null): array
+    {
+        $username = trim($username);
+        if (!self::enabled() || $requestedOrganization !== null) {
+            return [$username, $requestedOrganization];
+        }
+        if (preg_match('/^(.+)@([a-z][a-z0-9-]{1,29})$/D', $username, $parts)) {
+            return [$parts[1], $parts[2]];
+        }
+        return [$username, null];
+    }
+
     public static function resolve(string $path): void
     {
         $api = str_starts_with($path, '/api/');
@@ -121,10 +146,16 @@ final class Tenant
         $operation = $_SERVER['REQUEST_METHOD'] === 'POST';
         if ($operation && $path === '/login') {
             $requested = $_POST['org'] ?? $requested;
+            if ($requested === null) {
+                [, $requested] = self::loginIdentity((string)($_POST['username'] ?? ''));
+            }
         }
         if ($operation && $path === '/api/login') {
             $body = json_decode(file_get_contents('php://input'), true);
             $requested = $body['org'] ?? $_POST['org'] ?? $requested;
+            if ($requested === null) {
+                [, $requested] = self::loginIdentity((string)($body['username'] ?? $_POST['username'] ?? ''));
+            }
             $token = null;
         }
 
@@ -148,7 +179,7 @@ final class Tenant
             }
             self::deny($api);
         }
-        if (!$operation && in_array($path, ['/', '/login', '/privacy.html'], true)) {
+        if ($path === '/login' || (!$operation && in_array($path, ['/', '/privacy.html'], true))) {
             return;
         }
         if ($slug === null && !$api && !str_starts_with($path, '/uploads/') && !str_starts_with($path, '/book')) {
