@@ -25,12 +25,23 @@ class Database
             ? 'unix_socket=' . $cfg['socket']
             : sprintf('host=%s;port=%d', $cfg['host'], $cfg['port']);
         $schema = isset($cfg['name']) ? ';dbname=' . $cfg['name'] : '';
+        $options = [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+        ];
+        if (isset($cfg['tls_ca'])) {
+            if (isset($cfg['socket']) || !is_file($cfg['tls_ca']) || !is_readable($cfg['tls_ca'])) {
+                throw new \InvalidArgumentException('MySQL TLS requires a TCP endpoint and readable CA file');
+            }
+            $options[PDO::MYSQL_ATTR_SSL_CA] = $cfg['tls_ca'];
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+        }
         $pdo = new PDO('mysql:' . $server . $schema . ';charset=' . ($cfg['charset'] ?? 'utf8mb4'),
-            $cfg['user'], $cfg['pass'], [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
-            ]);
+            $cfg['user'], $cfg['pass'], $options);
+        if (isset($cfg['tls_ca']) && !$pdo->query("SHOW SESSION STATUS LIKE 'Ssl_cipher'")->fetchColumn(1)) {
+            throw new \RuntimeException('MySQL did not negotiate TLS');
+        }
         $pdo->exec("SET time_zone = '+03:00'");
         return $pdo;
     }

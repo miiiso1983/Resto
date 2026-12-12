@@ -51,10 +51,14 @@ php -d session.save_path="$PWD/.local/sessions" -d upload_tmp_dir="$PWD/.local" 
 
 ## إعداد إصدار Flutter لـ Cloudways
 
-عنوان Resto المحدد للإصدار هو `https://phpstack-1492540-5695327.cloudwaysapps.com`. إعداد الإصدار منفصل عن عنوان التطوير المحلي. لبناء حزمة Android بعد تجهيز تطبيق PHP على هذا العنوان، شغّل من مجلد `flutter_app`:
+عنوان Resto المحدد للإصدار هو `https://restoiq.app`. إعداد الإصدار منفصل عن عنوان التطوير المحلي. لبناء حزمة Android بعد تجهيز تطبيق PHP على هذا العنوان، شغّل من مجلد `flutter_app`:
 
 ```sh
 flutter build appbundle --release --dart-define-from-file=config/cloudways.json
 ```
 
 على Cloudways، يحتاج التطبيق إلى جذر ويب يشير إلى `public` وإعداد `config/config.php` مستقل مع سجل Resto وحسابات قواعده ومفتاح API جديد. ملفات الإعداد وبيانات MySQL المحلية غير مطلوبة في مستودع GitHub. اختبر تسجيل الدخول على عنوان HTTPS بعد تجهيز الخادم وقبل توزيع الحزمة.
+
+### MySQL خارجي لـ Cloudways
+
+اسمح لعنوان الخروج `104.236.48.115` بالاتصال بمنفذ MySQL المحدد لدى مزود القاعدة. استخدم اسم المضيف الموجود في شهادة المزود. اضبط `host` و`port` و`tls_ca` في `platform.db` و`platform.tenant_server` وإعداد مشغّل التجهيز `config/provision.local.php` للتأكد من شهادة الخادم ومن استخدام TLS. القيمة `tls_ca` هي المسار المطلق لشهادة CA على Cloudways خارج جذر الويب. لإعداد التجهيز الخارجي استخدم الاتصال عبر TCP بدلاً من `socket` واضبط `account_host` على عنوان الخروج الذي تراه قاعدة MySQL. يجب أن يدعم حساب التجهيز إنشاء قواعد وحسابات المؤسسات ومنح الصلاحيات المحدودة عليها.

@@ -39,9 +39,10 @@ if (!(int)$registry->query("SELECT GET_LOCK('resto_provision_organizations', 0)"
 $failed = false;
 $server = App::config('platform')['tenant_server'];
 $host = $provision['account_host'] ?? 'localhost';
-if (!in_array($host, ['localhost', '127.0.0.1'], true)) {
-    throw new RuntimeException('Expected a local MySQL account host');
+if ($host !== 'localhost' && !filter_var($host, FILTER_VALIDATE_IP)) {
+    throw new RuntimeException('Expected localhost or an explicit MySQL client IP');
 }
+$requireTls = isset($server['tls_ca']) ? ' REQUIRE SSL' : '';
 $upgrade = ($argv[1] ?? '') === '--upgrade';
 $filter = $upgrade ? "status <> 'pending'" : "status = 'pending'";
 foreach ($registry->query("SELECT id, slug, db_name FROM organizations WHERE $filter ORDER BY id")->fetchAll() as $row) {
@@ -73,7 +74,7 @@ foreach ($registry->query("SELECT id, slug, db_name FROM organizations WHERE $fi
         $password = bin2hex(random_bytes(24));
         $account = "'$name'@'$host'";
         $admin->exec("CREATE USER IF NOT EXISTS $account IDENTIFIED BY '$password'");
-        $admin->exec("ALTER USER $account IDENTIFIED BY '$password'");
+        $admin->exec("ALTER USER $account IDENTIFIED BY '$password'$requireTls");
         $grantName = (int)$admin->query('SELECT @@partial_revokes')->fetchColumn()
             ? $name : str_replace('_', '\_', $name);
         $admin->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON `$grantName`.* TO $account");
