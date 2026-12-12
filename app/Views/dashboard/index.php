@@ -1,12 +1,12 @@
 <?php use App\Core\{Helpers, Auth}; ?>
-<div class="grid grid-4">
+<div class="grid grid-4 resto-metrics">
   <?php if (Auth::can('sales.view')): ?>
-  <div class="stat"><div class="value"><?= Helpers::money($sales['total']) ?></div><div class="label">مبيعات اليوم</div></div>
-  <div class="stat"><div class="value"><?= (int)$sales['orders_count'] ?></div><div class="label">طلبات اليوم</div></div>
-  <div class="stat"><div class="value"><?= (int)$activeOrders ?></div><div class="label">طلبات قيد التنفيذ</div></div>
+  <div class="stat"><span class="resto-metric-icon" aria-hidden="true"><i class="fa-solid fa-sack-dollar"></i></span><div class="value"><?= Helpers::money($sales['total']) ?></div><div class="label">مبيعات اليوم</div></div>
+  <div class="stat"><span class="resto-metric-icon" aria-hidden="true"><i class="fa-solid fa-receipt"></i></span><div class="value"><?= (int)$sales['orders_count'] ?></div><div class="label">طلبات اليوم</div></div>
+  <div class="stat"><span class="resto-metric-icon" aria-hidden="true"><i class="fa-solid fa-clock"></i></span><div class="value"><?= (int)$activeOrders ?></div><div class="label">طلبات قيد التنفيذ</div></div>
   <?php endif; ?>
   <?php if (Auth::can('reservations.manage')): ?>
-  <div class="stat"><div class="value"><?= (int)$reservationsToday ?></div><div class="label">حجوزات اليوم</div></div>
+  <div class="stat"><span class="resto-metric-icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span><div class="value"><?= (int)$reservationsToday ?></div><div class="label">حجوزات اليوم</div></div>
   <?php endif; ?>
 </div>
 

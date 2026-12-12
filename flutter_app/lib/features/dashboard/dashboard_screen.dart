@@ -1,3 +1,4 @@
+import '../../core/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/data/cached_repository.dart';
@@ -72,10 +73,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final cards = <Widget>[
       if (data.containsKey('today_orders'))
         KpiCard(label: 'طلبات اليوم', value: Formatters.number(data['today_orders']),
-            icon: Icons.receipt_long, color: Colors.blue),
+            icon: Icons.receipt_long, color: AppTheme.brandDark),
       if (data.containsKey('today_sales'))
         KpiCard(label: 'مبيعات اليوم', value: Formatters.currency(data['today_sales']),
-            icon: Icons.attach_money, color: Colors.green),
+            icon: Icons.attach_money, color: AppTheme.brand),
       if (data.containsKey('cash_balance'))
         KpiCard(label: 'رصيد الصندوق', value: Formatters.currency(data['cash_balance']),
             icon: Icons.account_balance_wallet, color: Colors.teal),
@@ -84,7 +85,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             icon: Icons.warning_amber, color: Colors.orange),
       if (data.containsKey('pending_approvals'))
         KpiCard(label: 'موافقات معلّقة', value: Formatters.number(data['pending_approvals']),
-            icon: Icons.fact_check, color: Colors.purple),
+            icon: Icons.fact_check, color: AppTheme.brand),
     ];
 
     if (cards.isEmpty) {

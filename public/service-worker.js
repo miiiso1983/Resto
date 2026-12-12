@@ -3,16 +3,20 @@
  * إستراتيجية: cache-first للأصول الثابتة، network-first للصفحات مع رجوع لصفحة أوفلاين،
  * وعدم تخزين أي طلبات API أو طلبات POST مطلقاً.
  */
-const CACHE_VERSION = 'resto-cache-v6';
+const CACHE_VERSION = 'resto-cache-v8';
 const STATIC_CACHE = CACHE_VERSION + '-static';
 
 const PRECACHE_URLS = [
   '/offline.html',
   '/manifest.json',
   '/assets/css/app.css',
+  '/assets/fonts/almarai/almarai.css',
+  '/assets/fonts/almarai/Almarai-Regular.ttf',
+  '/assets/fonts/almarai/Almarai-Bold.ttf',
+  '/assets/fonts/almarai/Almarai-ExtraBold.ttf',
   '/assets/js/app.js',
-  '/assets/icons/icon-192.png',
-  '/assets/icons/icon-512.png',
+  '/assets/icons/resto-192.png',
+  '/assets/icons/resto-512.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -80,8 +84,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: data.icon || '/assets/icons/icon-192.png',
-      badge: '/assets/icons/icon-192.png',
+      icon: data.icon || '/assets/icons/resto-192.png',
+      badge: '/assets/icons/resto-192.png',
       dir: 'rtl',
       lang: 'ar',
       data: { link: data.link || '/notifications' },

@@ -59,7 +59,7 @@ final class WebPushService
             'title' => $title,
             'body' => $body,
             'link' => $link ?: '/notifications',
-            'icon' => '/assets/icons/icon-192.png',
+            'icon' => '/assets/icons/resto-192.png',
         ], JSON_UNESCAPED_UNICODE);
 
         $sent = 0;

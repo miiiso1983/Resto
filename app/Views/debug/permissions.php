@@ -2,10 +2,11 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
+<link rel="stylesheet" href="/assets/fonts/almarai/almarai.css">
 <meta charset="utf-8">
 <title>تشخيص الصلاحيات</title>
 <style>
-body{font-family:'Cairo',Tahoma,Arial,sans-serif;background:#f8f4f7;padding:24px;line-height:1.6}
+body{font-family:'Almarai',Tahoma,Arial,sans-serif;background:#f8f4f7;padding:24px;line-height:1.6}
 .card{background:#fff;border-radius:10px;padding:20px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 h2,h3{margin-top:0}
 table{width:100%;border-collapse:collapse;margin-top:10px}

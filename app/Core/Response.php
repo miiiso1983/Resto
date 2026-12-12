@@ -22,8 +22,8 @@ class Response
     public static function abort(int $status, string $message): void
     {
         http_response_code($status);
-        echo '<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>خطأ</title></head>'
-           . '<body style="font-family:Cairo,Tahoma,Arial,sans-serif;text-align:center;padding-top:80px">'
+        echo '<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><link rel="stylesheet" href="/assets/fonts/almarai/almarai.css"><title>خطأ</title></head>'
+           . '<body style="font-family:Almarai,Tahoma,Arial,sans-serif;text-align:center;padding-top:80px">'
            . '<h1>' . $status . '</h1><p>' . htmlspecialchars($message) . '</p>'
            . '<a href="/dashboard">العودة للرئيسية</a></body></html>';
         exit;

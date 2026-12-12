@@ -2,11 +2,12 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
+<link rel="stylesheet" href="/assets/fonts/almarai/almarai.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>بون <?= Helpers::e($section['name']) ?></title>
 <style>
-body { font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif; font-size: 14px; margin: 0; padding: 16px; }
+body { font-family: 'Almarai', 'Segoe UI', Tahoma, Arial, sans-serif; font-size: 14px; margin: 0; padding: 16px; }
 .receipt { max-width: 300px; margin: 0 auto; border: 1px dashed #999; padding: 12px; }
 h2 { margin: 0 0 8px; font-size: 18px; text-align: center; }
 .meta { font-size: 12px; color: #555; margin-bottom: 10px; text-align: center; }

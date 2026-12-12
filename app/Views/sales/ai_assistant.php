@@ -2,12 +2,12 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
+<link rel="stylesheet" href="/assets/fonts/almarai/almarai.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مساعد الحجز الذكي | Resto</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  body { font-family: 'Cairo', Tahoma, sans-serif; margin: 0; background: #f3f4f6; }
+  body { font-family: 'Almarai', Tahoma, sans-serif; margin: 0; background: #f3f4f6; }
   .ai-wrap { max-width: 600px; margin: 40px auto; height: calc(100vh - 80px); display: flex; flex-direction: column; }
   .ai-header { background: linear-gradient(135deg, #763858, #0a6e3a); color: #fff; padding: 20px; border-radius: 16px 16px 0 0; text-align: center; }
   .ai-header h1 { margin: 0; font-size: 20px; }

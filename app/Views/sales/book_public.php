@@ -17,12 +17,10 @@ foreach ($types as $t) {
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
+<link rel="stylesheet" href="/assets/fonts/almarai/almarai.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حجز طاولة | <?= Helpers::e($brandName) ?></title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
 <style>
   :root {
@@ -41,7 +39,7 @@ foreach ($types as $t) {
     --shadow: 0 10px 30px rgba(0,0,0,0.06);
   }
   * { box-sizing: border-box; }
-  body { font-family: 'Cairo', Tahoma, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; line-height: 1.6; }
+  body { font-family: 'Almarai', Tahoma, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; line-height: 1.6; }
   .page-header { background: linear-gradient(135deg, #763858 0%, #0a6e3a 100%); color: #fff; padding: 48px 20px 64px; text-align: center; position: relative; overflow: hidden; }
   .page-header::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); opacity: 0.6; }
   .page-header .brand { font-size: 26px; font-weight: 700; position: relative; margin-bottom: 8px; }

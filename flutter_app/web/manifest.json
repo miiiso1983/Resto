@@ -1,11 +1,11 @@
 {
-    "name": "top_organic_app",
-    "short_name": "top_organic_app",
+    "name": "Resto",
+    "short_name": "Resto",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFF3E9",
+    "theme_color": "#49233F",
+    "description": "نظام Resto لإدارة المطاعم",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

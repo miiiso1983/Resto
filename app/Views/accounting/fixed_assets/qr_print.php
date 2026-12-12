@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<link rel="stylesheet" href="/assets/fonts/almarai/almarai.css">
 <meta charset="utf-8">
 <title>ملصق الأصل <?= \App\Core\Helpers::e($asset['asset_no']) ?></title>
 <style>
-body { font-family: 'Cairo', sans-serif; text-align: center; padding: 24px; }
+body { font-family: 'Almarai', sans-serif; text-align: center; padding: 24px; }
 .label { border: 2px solid #333; border-radius: 8px; padding: 20px; display: inline-block; min-width: 240px; }
 .asset-no { font-size: 22px; font-weight: bold; margin: 10px 0; }
 .name { font-size: 16px; color: #555; margin-bottom: 14px; }

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'config.dart';
 
-/// هوية Resto البصرية: برقوقي ونحاسي + خط Cairo
+/// هوية Resto البصرية: برقوقي ونحاسي + خط Almarai
 class AppTheme {
   AppTheme._();
 
@@ -10,47 +9,56 @@ class AppTheme {
   static const Color brand = Color(AppConfig.brandValue);
   static const Color sidebar = Color(AppConfig.sidebarValue);
   static const Color sidebarHover = Color(AppConfig.sidebarHoverValue);
+  static const Color copper = Color(0xFFD89B73);
+  static const Color ivory = Color(0xFFFFF3E9);
 
   static Color? organizationColor(Object? value) {
-    if (value is! String || !RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(value)) return null;
+    if (value is! String || !RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(value))
+      return null;
     return Color(int.parse(value.substring(1), radix: 16) | 0xFF000000);
-  }
-
-  static TextStyle _text(bool useCairo, {Color? color, FontWeight? weight, double? size}) {
-    final style = TextStyle(color: color, fontWeight: weight, fontSize: size);
-    return useCairo ? GoogleFonts.cairo(textStyle: style) : style;
   }
 
   static ThemeData light({Color? primary, Color? accent}) {
     final base = ThemeData(
       useMaterial3: true,
+      fontFamily: 'Almarai',
       colorScheme: ColorScheme.fromSeed(
         seedColor: primary ?? sidebar,
         primary: primary ?? sidebar,
-        secondary: accent ?? brandDark,
+        secondary: accent ?? copper,
         brightness: Brightness.light,
       ),
-      scaffoldBackgroundColor: const Color(0xFFf8f4f7),
+      scaffoldBackgroundColor: const Color(0xFFF9F1EC),
     );
 
-    final useCairo = GoogleFonts.config.allowRuntimeFetching;
-    final textTheme = useCairo ? GoogleFonts.cairoTextTheme(base.textTheme) : base.textTheme;
-
     return base.copyWith(
-      textTheme: textTheme,
       appBarTheme: AppBarTheme(
-        backgroundColor: Colors.white,
+        backgroundColor: base.colorScheme.surface,
         foregroundColor: const Color(0xFF1F2937),
         elevation: 0.5,
-        titleTextStyle: _text(useCairo, color: const Color(0xFF1F2937), weight: FontWeight.w700, size: 18),
+        titleTextStyle: base.textTheme.titleLarge?.copyWith(
+          color: const Color(0xFF1F2937),
+          fontWeight: FontWeight.w700,
+          fontSize: 18,
+        ),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: primary ?? sidebar,
-        selectedIconTheme: const IconThemeData(color: Colors.white),
+        selectedIconTheme: const IconThemeData(color: brandDark),
         unselectedIconTheme: const IconThemeData(color: Colors.white70),
-        selectedLabelTextStyle: _text(useCairo, color: Colors.white, weight: FontWeight.bold),
-        unselectedLabelTextStyle: _text(useCairo, color: Colors.white70),
-        indicatorColor: accent ?? sidebarHover,
+        selectedLabelTextStyle: base.textTheme.labelMedium?.copyWith(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+        ),
+        unselectedLabelTextStyle: base.textTheme.labelMedium?.copyWith(
+          color: Colors.white70,
+        ),
+        indicatorColor: accent ?? copper,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: base.colorScheme.surface,
+        indicatorColor: (accent ?? copper).withValues(alpha: 0.35),
+        elevation: 1,
       ),
       drawerTheme: DrawerThemeData(backgroundColor: primary ?? sidebar),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -58,18 +66,21 @@ class AppTheme {
           backgroundColor: primary ?? brand,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          minimumSize: const Size(0, 48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       ),
       cardTheme: CardThemeData(
         elevation: 1,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         margin: const EdgeInsets.symmetric(vertical: 6),
       ),
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: base.colorScheme.surface,
       ),
     );
   }

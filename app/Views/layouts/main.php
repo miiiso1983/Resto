@@ -5,11 +5,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><?= htmlspecialchars($title ?? 'Resto') ?></title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=11">
+<link rel="stylesheet" href="/assets/css/app.css?v=almarai1">
 <link rel="stylesheet" href="/assets/css/app-window-manager.css?v=5">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/themes/material_green.css">
@@ -28,8 +25,8 @@ window.reinitSelect2 = function(selector) { window._select2ReinitQueue.push(sele
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Resto">
-<link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/icons/resto-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/resto-192.png">
 <?php if ($restoBrand['name']): ?>
 <style>:root{--brand-dark:<?= htmlspecialchars($restoBrand['primary']) ?>;--brand:<?= htmlspecialchars($restoBrand['primary']) ?>;--sidebar-bg:<?= htmlspecialchars($restoBrand['primary']) ?>;--brand-accent:<?= htmlspecialchars($restoBrand['accent']) ?>}</style>
 <meta name="resto-store-scope" content="<?= htmlspecialchars(\App\Core\Tenant::scope() . ':' . \App\Core\Auth::id()) ?>">
@@ -41,7 +38,7 @@ window.reinitSelect2 = function(selector) { window._select2ReinitQueue.push(sele
 <div class="app">
   <?php if (!$isEmbeddedWindow): ?>
   <aside class="sidebar" id="sidebar">
-    <div class="brand"><span class="brand-logo-wrap"><img src="<?= htmlspecialchars($restoBrand['logo'] ?? '/assets/images/logo.webp') ?>" alt="Resto" class="brand-logo"></span><span class="brand-text">Resto<?php if ($restoBrand['name']): ?><small style="display:block"><?= htmlspecialchars($restoBrand['name']) ?></small><?php endif; ?></span></div>
+    <div class="brand"><span class="brand-logo-wrap"><img src="<?= htmlspecialchars($restoBrand['logo'] ?? '/assets/images/resto-mark.png') ?>" alt="" class="brand-logo"></span><span class="brand-text">Resto<?php if ($restoBrand['name']): ?><small class="brand-organization"><?= htmlspecialchars($restoBrand['name']) ?></small><?php endif; ?></span></div>
     <nav>
       <a href="/dashboard"><span class="nav-icon"><i class="fa-solid fa-house"></i></span> <span class="nav-label">الرئيسية</span></a>
 

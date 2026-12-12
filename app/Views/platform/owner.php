@@ -9,11 +9,14 @@ $statuses = ['pending' => 'بانتظار التجهيز', 'ready' => 'جاهز�
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مالك Resto</title>
-<link rel="stylesheet" href="/assets/css/app.css">
+<link rel="stylesheet" href="/assets/css/app.css?v=almarai1">
 </head>
 <body>
 <main style="max-width:1000px;margin:32px auto;padding:0 20px">
-<h1>لوحة مالك Resto</h1>
+<header class="resto-owner-header">
+  <img src="/assets/images/resto-mark.png" alt="" width="56" height="56">
+  <h1>لوحة مالك Resto</h1>
+</header>
 <?php if ($error): ?><p class="alert alert-danger"><?= $escape($error) ?></p><?php endif; ?>
 <form method="post" action="/owner/logout"><?= $csrf ?><button class="btn">خروج</button></form>
 <?php if ($invite): ?>
